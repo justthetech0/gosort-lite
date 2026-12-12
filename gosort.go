@@ -1,13 +1,13 @@
-// Name Surname StudentID
-// Resources used: <every AI tool, website and book you used; details in comments where you used them>
+// Emre Onal 251ADB134
+// Resources used: Claude (Anthropic) - https://claude.ai/share/LINK ; Go Tour (go.dev/tour)
 
 package main
 
 // Fill in your details: plain ASCII, no spaces (for example "Anna", "Berzina", "221RDB123").
 const (
-	StudentName    = "Name"
-	StudentSurname = "Surname"
-	StudentID      = "StudentID"
+	StudentName    = "Emre"
+	StudentSurname = "Onal"
+	StudentID      = "251ADB134"
 )
 
 // Do not import "sort" or "slices" in this file. Sorting of chunks is done by
@@ -15,16 +15,37 @@ const (
 
 // ChunkCount returns how many chunks n numbers are split into:
 // ceil(sqrt(n)), but never fewer than 4.                              (grade 4)
+// AI (Claude): prompt "ChunkCount için ceil(sqrt(n)) nasıl hesaplanır" - integer loop idea.
 func ChunkCount(n int) int {
-	// TODO
-	return 0
+	k := 1
+	for k*k < n { // grow k until k*k >= n, which is ceil(sqrt(n))
+		k++
+	}
+	if k < 4 { // never fewer than 4 chunks
+		k = 4
+	}
+	return k
 }
 
 // SplitChunks splits nums into exactly k chunks, keeping the original order.
 // Chunk sizes differ by at most 1, and the larger chunks come first.  (grade 5)
+// AI (Claude): prompt "SplitChunks nasıl tasarlanır" - base = n/k, extra = n%k idea.
 func SplitChunks(nums []int, k int) [][]int {
-	// TODO
-	return nil
+	n := len(nums)
+	base := n / k  // every chunk gets at least this many numbers
+	extra := n % k // the first `extra` chunks get one more
+	chunks := make([][]int, k)
+	start := 0
+	for i := 0; i < k; i++ {
+		size := base
+		if i < extra {
+			size++
+		}
+		end := start + size
+		chunks[i] = nums[start:end] // sub-slice: shares memory with nums
+		start = end
+	}
+	return chunks
 }
 
 // MergeTwo merges two sorted slices into one new sorted slice.        (grade 6)
