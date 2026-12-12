@@ -2,8 +2,13 @@
 // Resources used: Claude (Anthropic) - https://claude.ai/share/LINK ; Go Tour (go.dev/tour)
 
 package main
-import "sync"
-// Fill in your details: plain ASCII, no spaces (for example "Anna", "Berzina", "221RDB123").
+
+import (
+	"fmt"
+	"strconv"
+	"strings"
+	"sync"
+) // Fill in your details: plain ASCII, no spaces (for example "Anna", "Berzina", "221RDB123").
 const (
 	StudentName    = "Emre"
 	StudentSurname = "Onal"
@@ -108,9 +113,20 @@ func ConcurrentSort(nums []int) []int {
 	return MergeAll(chunks)
 }
 
-// ParseNumbers reads one integer per line from text. Blank lines are
-// skipped. An invalid line returns an error that names its line number. (grade 10)
+// / AI (Claude): prompt "ParseNumbers satır satır nasıl okunur, hatada satır numarası" - Split/TrimSpace/Atoi idea.
 func ParseNumbers(text string) ([]int, error) {
-	// TODO
-	return nil, nil
+	var nums []int
+	lines := strings.Split(text, "\n")
+	for i, line := range lines {
+		line = strings.TrimSpace(line) // removes spaces, tabs and \r
+		if line == "" {
+			continue // skip blank lines (they still count for line numbers)
+		}
+		n, err := strconv.Atoi(line)
+		if err != nil {
+			return nil, fmt.Errorf("line %d: invalid integer %q", i+1, line) // lines start at 1
+		}
+		nums = append(nums, n)
+	}
+	return nums, nil
 }
