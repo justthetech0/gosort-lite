@@ -48,10 +48,22 @@ func SplitChunks(nums []int, k int) [][]int {
 	return chunks
 }
 
-// MergeTwo merges two sorted slices into one new sorted slice.        (grade 6)
+// AI (Claude): prompt "MergeTwo iki indeksle nasıl yazılır" - two-index merge idea.
 func MergeTwo(a, b []int) []int {
-	// TODO
-	return nil
+	result := make([]int, 0, len(a)+len(b)) // new slice, a and b are not changed
+	i, j := 0, 0
+	for i < len(a) && j < len(b) {
+		if a[i] <= b[j] { // take the smaller front element
+			result = append(result, a[i])
+			i++
+		} else {
+			result = append(result, b[j])
+			j++
+		}
+	}
+	result = append(result, a[i:]...) // whatever is left in a
+	result = append(result, b[j:]...) // whatever is left in b
+	return result
 }
 
 // MergeAll merges any number of sorted chunks into one sorted slice.  (grade 7)
