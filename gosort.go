@@ -2,7 +2,7 @@
 // Resources used: Claude (Anthropic) - https://claude.ai/share/LINK ; Go Tour (go.dev/tour)
 
 package main
-
+import "sync"
 // Fill in your details: plain ASCII, no spaces (for example "Anna", "Berzina", "221RDB123").
 const (
 	StudentName    = "Emre"
@@ -85,10 +85,17 @@ func MergeAll(chunks [][]int) []int {
 	return chunks[0]
 }
 
-// SortChunks calls sortFn on every chunk, each in its own goroutine,
-// and returns only after all of them have finished.                   (grade 8)
+// AI (Claude): prompt "SortChunks için her parçaya bir goroutine açıp nasıl beklerim" - sync.WaitGroup idea.
 func SortChunks(chunks [][]int, sortFn func([]int)) {
-	// TODO
+	var wg sync.WaitGroup
+	for _, chunk := range chunks {
+		wg.Add(1) // one more goroutine to wait for (before starting it)
+		go func(c []int) {
+			defer wg.Done() // this goroutine is finished
+			sortFn(c)       // each goroutine sorts only its own chunk
+		}(chunk)
+	}
+	wg.Wait() // block until every goroutine has called Done
 }
 
 // ConcurrentSort returns a new sorted slice with the numbers from nums,
