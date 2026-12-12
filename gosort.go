@@ -1,5 +1,5 @@
 // Emre Onal 251ADB134
-// Resources used: Claude (Anthropic) - https://claude.ai/share/LINK ; Go Tour (go.dev/tour)
+// Resources used: Claude (Anthropic), step-by-step chat: https://claude.ai/share/58cd1205-e100-4a08-8410-cfa3e13a4bfe ; Go Tour (go.dev/tour); assignment text section 6
 
 package main
 
@@ -8,7 +8,9 @@ import (
 	"strconv"
 	"strings"
 	"sync"
-) // Fill in your details: plain ASCII, no spaces (for example "Anna", "Berzina", "221RDB123").
+)
+
+// Fill in your details: plain ASCII, no spaces (for example "Anna", "Berzina", "221RDB123").
 const (
 	StudentName    = "Emre"
 	StudentSurname = "Onal"
@@ -20,7 +22,8 @@ const (
 
 // ChunkCount returns how many chunks n numbers are split into:
 // ceil(sqrt(n)), but never fewer than 4.                              (grade 4)
-// AI (Claude): prompt "ChunkCount için ceil(sqrt(n)) nasıl hesaplanır" - integer loop idea.
+// AI (Claude): code from the step-by-step Claude chat (link on line 2), my prompt: "A yolu yapalım".
+// I chose the integer loop (option A) instead of math.Sqrt.
 func ChunkCount(n int) int {
 	k := 1
 	for k*k < n { // grow k until k*k >= n, which is ceil(sqrt(n))
@@ -34,7 +37,8 @@ func ChunkCount(n int) int {
 
 // SplitChunks splits nums into exactly k chunks, keeping the original order.
 // Chunk sizes differ by at most 1, and the larger chunks come first.  (grade 5)
-// AI (Claude): prompt "SplitChunks nasıl tasarlanır" - base = n/k, extra = n%k idea.
+// AI (Claude): code from the Claude chat (link on line 2), my prompt: "hangisi normal de benim de yazabiliceğim şekilde".
+// I chose sub-slices (base = n/k, extra = n%k); ConcurrentSort copies nums first.
 func SplitChunks(nums []int, k int) [][]int {
 	n := len(nums)
 	base := n / k  // every chunk gets at least this many numbers
@@ -53,7 +57,8 @@ func SplitChunks(nums []int, k int) [][]int {
 	return chunks
 }
 
-// AI (Claude): prompt "MergeTwo iki indeksle nasıl yazılır" - two-index merge idea.
+// MergeTwo merges two sorted slices into one new sorted slice.        (grade 6)
+// AI (Claude): code from the Claude chat (link on line 2), step 3 (MergeTwo): two-index merge.
 func MergeTwo(a, b []int) []int {
 	result := make([]int, 0, len(a)+len(b)) // new slice, a and b are not changed
 	i, j := 0, 0
@@ -71,7 +76,9 @@ func MergeTwo(a, b []int) []int {
 	return result
 }
 
-// AI (Claude): prompt "MergeAll nasıl yazılır, büyük girdilerde hızlı olsun" - merge in pairs, round by round.
+// MergeAll merges any number of sorted chunks into one sorted slice.  (grade 7)
+// AI (Claude): code from the Claude chat (link on line 2), step 4 (MergeAll): merge in pairs,
+// round by round, because merging one by one was too slow for large inputs.
 func MergeAll(chunks [][]int) []int {
 	if len(chunks) == 0 {
 		return nil
@@ -90,7 +97,10 @@ func MergeAll(chunks [][]int) []int {
 	return chunks[0]
 }
 
-// AI (Claude): prompt "SortChunks için her parçaya bir goroutine açıp nasıl beklerim" - sync.WaitGroup idea.
+// SortChunks calls sortFn on every chunk, each in its own goroutine,
+// and returns only after all of them have finished.                   (grade 8)
+// AI (Claude): code from the Claude chat (link on line 2), step 5 (SortChunks): sync.WaitGroup,
+// one goroutine per chunk (same idea as section 6 of the assignment).
 func SortChunks(chunks [][]int, sortFn func([]int)) {
 	var wg sync.WaitGroup
 	for _, chunk := range chunks {
@@ -103,7 +113,10 @@ func SortChunks(chunks [][]int, sortFn func([]int)) {
 	wg.Wait() // block until every goroutine has called Done
 }
 
-// AI (Claude): prompt "ConcurrentSort'ta nums neden değişir, nasıl önlerim" - copy first idea.
+// ConcurrentSort returns a new sorted slice with the numbers from nums,
+// using ChunkCount, SplitChunks, SortChunks (with SortChunk) and MergeAll.
+// nums itself must not change.                                        (grade 9)
+// AI (Claude): code from the Claude chat (link on line 2), step 6 (ConcurrentSort): copy nums first.
 func ConcurrentSort(nums []int) []int {
 	data := make([]int, len(nums))
 	copy(data, nums) // chunks are sub-slices, so sort a copy and leave nums unchanged
@@ -113,7 +126,10 @@ func ConcurrentSort(nums []int) []int {
 	return MergeAll(chunks)
 }
 
-// / AI (Claude): prompt "ParseNumbers satır satır nasıl okunur, hatada satır numarası" - Split/TrimSpace/Atoi idea.
+// ParseNumbers reads one integer per line from text. Blank lines are
+// skipped. An invalid line returns an error that names its line number. (grade 10)
+// AI (Claude): code from the Claude chat (link on line 2), step 7 (ParseNumbers): Split, TrimSpace,
+// Atoi and fmt.Errorf, as suggested in section 6 of the assignment.
 func ParseNumbers(text string) ([]int, error) {
 	var nums []int
 	lines := strings.Split(text, "\n")
