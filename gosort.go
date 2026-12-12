@@ -98,12 +98,14 @@ func SortChunks(chunks [][]int, sortFn func([]int)) {
 	wg.Wait() // block until every goroutine has called Done
 }
 
-// ConcurrentSort returns a new sorted slice with the numbers from nums,
-// using ChunkCount, SplitChunks, SortChunks (with SortChunk) and MergeAll.
-// nums itself must not change.                                        (grade 9)
+// AI (Claude): prompt "ConcurrentSort'ta nums neden değişir, nasıl önlerim" - copy first idea.
 func ConcurrentSort(nums []int) []int {
-	// TODO
-	return nil
+	data := make([]int, len(nums))
+	copy(data, nums) // chunks are sub-slices, so sort a copy and leave nums unchanged
+	k := ChunkCount(len(data))
+	chunks := SplitChunks(data, k)
+	SortChunks(chunks, SortChunk)
+	return MergeAll(chunks)
 }
 
 // ParseNumbers reads one integer per line from text. Blank lines are
